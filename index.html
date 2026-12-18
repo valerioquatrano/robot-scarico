@@ -402,7 +402,7 @@ function versoAnimale(k){const f='audio/versi/'+(VERSI[k]||'mostro')+'.mp3';
  const p=VBUF[f]||(VBUF[f]=fetch(f).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,ko)=>ac().decodeAudioData(b,ok,ko))));
  p.then(buf=>{const c=ac();if(c.state==='suspended')c.resume();const s=c.createBufferSource();s.buffer=buf;s.connect(MG);s.start()}).catch(()=>{})}
 let hushT=0;   // i versi e i salti tacciono quando parla una voce, il video di Einstein o la consegna del badge (Valerio 18/12/2026)
-const hushed=()=>!!voice||!!document.getElementById('ej-video')||!!document.getElementById('ej-badge')
+const hushed=()=>!!voice||!!document.getElementById('ej-video')||!!document.getElementById('ej-badge')||!!document.getElementById('premiazione');
 function updCatHop(dt){
  if(hushed())hushT=.8;else if(hushT>0)hushT-=dt;
  if(hushT>0){if(catHop){if(catHop.a.g)catHop.a.g.position.copy(catHop.home);catHop=null}return}
