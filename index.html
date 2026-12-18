@@ -395,23 +395,27 @@ function updJets(){jets.forEach(j=>{const u=(T*.8+j.ph)%1;j.m.position.set(j.X+M
 
 /* ---------- animaletti a blocchi sugli ostacoli ---------- */
 const animals=[];const am=c=>flowerMat(c);
-const SPOTS=[];let catHop=null,hopWait=50+Math.random()*40;
-/* ogni tanto (raramente) un animaletto salta sulla testa di Bit e poi su un altro blocco (Valerio 18/12/2026) */
+const SPOTS=[];let catHop=null,hopWait=3+Math.random()*3;
+/* durante il percorso un animaletto salta sulla testa di Bit e subito dopo su un altro blocco, senza fermarsi; l'animaletto fa il suo verso, Bit tace (Valerio 18/12/2026) */
+const VERSI={cat:'cat',dog:'dog',pigeon:'pigeon'},VBUF={};
+function versoAnimale(k){const f='audio/versi/'+(VERSI[k]||'mostro')+'.mp3';
+ const p=VBUF[f]||(VBUF[f]=fetch(f).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,ko)=>ac().decodeAudioData(b,ok,ko))));
+ p.then(buf=>{const c=ac();if(c.state==='suspended')c.resume();const s=c.createBufferSource();s.buffer=buf;s.connect(MG);s.start()}).catch(()=>{})}
 function updCatHop(dt){
  if(!catHop){
   if(!(busy&&!tut&&!introOn&&!sceneOn&&!selOn&&!eatOn&&robot.visible&&animals.length))return;
-  if((hopWait-=dt)>0)return;hopWait=70+Math.random()*60;
+  if((hopWait-=dt)>0)return;hopWait=5+Math.random()*5;
   let best=null,bd=1e9;animals.forEach(a=>{const d=Math.hypot(a.g.position.x-robot.position.x,a.g.position.z-robot.position.z);if(d<bd&&d<11){bd=d;best=a}});
-  if(!best)return;catHop={a:best,ph:0,t:0,from:best.g.position.clone(),home:best.g.position.clone(),to:null};return}
+  if(!best)return;catHop={a:best,ph:0,t:0,from:best.g.position.clone(),home:best.g.position.clone(),to:null};versoAnimale(best.kind);return}
  const a=catHop.a;if(!animals.includes(a)){catHop=null;return}
  const head=()=>new THREE.Vector3(robot.position.x,robot.position.y+1.9,robot.position.z);
  catHop.t+=dt;
- if(catHop.ph===0||catHop.ph===2){const D=.75,u=Math.min(1,catHop.t/D),dst=catHop.ph===0?head():catHop.to;
-  a.g.position.lerpVectors(catHop.from,dst,u);a.g.position.y+=1.6*Math.sin(Math.PI*u);a.g.rotation.y=Math.atan2(dst.x-catHop.from.x,dst.z-catHop.from.z);
-  if(u>=1){catHop.t=0;if(catHop.ph===0){catHop.ph=1}else{a.g.position.copy(catHop.to);catHop=null}}}
- else if(catHop.ph===1){a.g.position.copy(head());a.g.rotation.y+=dt*.8;
-  if(catHop.t>1.4){const free=SPOTS.filter(s=>animals.every(o=>Math.hypot(o.g.position.x-s[0],o.g.position.z-s[1])>.5)&&Math.hypot(s[0]-robot.position.x,s[1]-robot.position.z)<9);
-   const s=free.length?free[(Math.random()*free.length)|0]:[catHop.home.x,catHop.home.z];catHop.to=new THREE.Vector3(s[0],catHop.home.y,s[1]);catHop.from=a.g.position.clone();catHop.ph=2;catHop.t=0}}}
+ const D=.6,u=Math.min(1,catHop.t/D),dst=catHop.ph===0?head():catHop.to;
+ a.g.position.lerpVectors(catHop.from,dst,u);a.g.position.y+=1.6*Math.sin(Math.PI*u);a.g.rotation.y=Math.atan2(dst.x-catHop.from.x,dst.z-catHop.from.z);
+ if(u>=1){catHop.t=0;if(catHop.ph===0){   // toccata la testa: via subito verso un altro blocco libero
+   const free=SPOTS.filter(s=>animals.every(o=>Math.hypot(o.g.position.x-s[0],o.g.position.z-s[1])>.5)&&Math.hypot(s[0]-robot.position.x,s[1]-robot.position.z)<9);
+   const s=free.length?free[(Math.random()*free.length)|0]:[catHop.home.x,catHop.home.z];catHop.to=new THREE.Vector3(s[0],catHop.home.y,s[1]);catHop.from=a.g.position.clone();catHop.ph=2}
+  else{a.g.position.copy(catHop.to);catHop=null}}}
 
 function eyesOf(head,k,y,z,dx,s=.04){return[part(s,s,.02,k,-dx,y,z,head),part(s,s,.02,k,dx,y,z,head)].map(e=>(e.userData.h=s,e))}
 // occhio grande da mostriciattolo: bianco + pupilla (la pupilla sbatte)
@@ -1331,8 +1335,8 @@ $('clear').onclick=async()=>{if(busy||tut||(!prog.length&&rp.x===start.x&&rp.y==
  posH=[];if(doneN||rp.x!==start.x||rp.y!==start.y){doneN=0;busy=true;setBar(false);const id=runId;await hop(start.x,start.y);if(id!==runId)return;await turnTo(0,.3);busy=false;setBar(true)}doneN=0;renderProg()};
 $('help').onclick=help;
 $('skip').onclick=()=>{if(introOn){sfx.click();endIntro()}else if(tut){sfx.click();endTutorial()}else if(skipFn){sfx.click();skipFn()}};
-$('home').onclick=()=>{if($('start').classList.contains('on'))return;sfx.click();if(introOn){endIntro();return}showSel()};
-$('wHome').onclick=()=>{sfx.click();showSel()};$('wNext').onclick=()=>{sfx.click();startLevel(NEXT[lv])};
+$('home').onclick=()=>{if($('start').classList.contains('on'))return;sfx.click();location.href='/giochi-junior/'};   // home = griglia dei giochi; il livello è già salvato (Valerio 18/12/2026)
+$('wHome').onclick=()=>{sfx.click();location.href='/giochi-junior/'};$('wNext').onclick=()=>{sfx.click();startLevel(NEXT[lv])};
 addEventListener('keydown',e=>{const m={ArrowUp:'U',ArrowDown:'D',ArrowLeft:'L',ArrowRight:'R'}[e.key];
  if(m){e.preventDefault();addCmd(m)}else if(e.key==='r'||e.key==='R'){addCmd('2')}else if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!busy&&!tut&&!selOn)run()}
  else if(e.key==='Backspace'){e.preventDefault();$('undo').click()}else if(e.key==='Escape'){if(introOn)endIntro();else if(!tut&&skipFn)skipFn()}});
