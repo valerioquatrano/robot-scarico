@@ -360,7 +360,7 @@ function palace(){
 
 let grid,lv=0,start={x:0,y:12};
 function buildLevel(i){
- lv=i;grid=LEVELS[i].g;world.clear();seed=40+i*7;FNT.length=0;animals.length=0;
+ lv=i;grid=LEVELS[i].g;world.clear();seed=40+i*7;FNT.length=0;animals.length=0;SPOTS.length=0;catHop=null;
  // v11: misure della griglia per questo percorso (i mini-percorsi sono piccoli e hanno pochi slot)
  H=grid.length;W=grid[0].length;GX=grid[0].indexOf('C');MAXC=LEVELS[i].mx||20;$('prog').style.gridTemplateColumns=`repeat(${Math.min(10,MAXC)},52px)`;buildFrame();fit();
  // v11 leggibilità: caselle libere di un solo colore chiaro; i muri sono blocchi scuri pieni, rialzati, con il bordo chiaro/scuro
@@ -374,7 +374,7 @@ function buildLevel(i){
    if(grid[r][c]==='#'){let t,n=0;const j=pick.findIndex(q=>q[0]===c&&q[1]===r);
      if(j>=0){t=AK[j]==='pigeon'&&LEVELS[i].th!=='red'?'terra':'crate';aSpots.push([AK[j],cx(c),cz(r),(t==='crate'?.8:.82)+.16])}
      else do t=OK[(rnd()*OK.length)|0];while(n++<8&&(t===typ[r][c-1]||t===(typ[r-1]||[])[c]));
-     typ[r][c]=t;ob(t,cx(c),cz(r),.16,t==='bench'&&rnd()<.4?(rnd()<.5?1:-1):0,.72)}
+     typ[r][c]=t;if((t==='crate'||t==='terra')&&j<0)SPOTS.push([cx(c),cz(r)]);ob(t,cx(c),cz(r),.16,t==='bench'&&rnd()<.4?(rnd()<.5?1:-1):0,.72)}
    if(grid[r][c]==='S')start={x:c,y:r}}}
  plaza();palace();
  flushBlocks();addJets();
@@ -395,6 +395,24 @@ function updJets(){jets.forEach(j=>{const u=(T*.8+j.ph)%1;j.m.position.set(j.X+M
 
 /* ---------- animaletti a blocchi sugli ostacoli ---------- */
 const animals=[];const am=c=>flowerMat(c);
+const SPOTS=[];let catHop=null,hopWait=50+Math.random()*40;
+/* ogni tanto (raramente) un animaletto salta sulla testa di Bit e poi su un altro blocco (Valerio 18/12/2026) */
+function updCatHop(dt){
+ if(!catHop){
+  if(!(busy&&!tut&&!introOn&&!sceneOn&&!selOn&&!eatOn&&robot.visible&&animals.length))return;
+  if((hopWait-=dt)>0)return;hopWait=70+Math.random()*60;
+  let best=null,bd=1e9;animals.forEach(a=>{const d=Math.hypot(a.g.position.x-robot.position.x,a.g.position.z-robot.position.z);if(d<bd&&d<11){bd=d;best=a}});
+  if(!best)return;catHop={a:best,ph:0,t:0,from:best.g.position.clone(),home:best.g.position.clone(),to:null};return}
+ const a=catHop.a;if(!animals.includes(a)){catHop=null;return}
+ const head=()=>new THREE.Vector3(robot.position.x,robot.position.y+1.9,robot.position.z);
+ catHop.t+=dt;
+ if(catHop.ph===0||catHop.ph===2){const D=.75,u=Math.min(1,catHop.t/D),dst=catHop.ph===0?head():catHop.to;
+  a.g.position.lerpVectors(catHop.from,dst,u);a.g.position.y+=1.6*Math.sin(Math.PI*u);a.g.rotation.y=Math.atan2(dst.x-catHop.from.x,dst.z-catHop.from.z);
+  if(u>=1){catHop.t=0;if(catHop.ph===0){catHop.ph=1}else{a.g.position.copy(catHop.to);catHop=null}}}
+ else if(catHop.ph===1){a.g.position.copy(head());a.g.rotation.y+=dt*.8;
+  if(catHop.t>1.4){const free=SPOTS.filter(s=>animals.every(o=>Math.hypot(o.g.position.x-s[0],o.g.position.z-s[1])>.5)&&Math.hypot(s[0]-robot.position.x,s[1]-robot.position.z)<9);
+   const s=free.length?free[(Math.random()*free.length)|0]:[catHop.home.x,catHop.home.z];catHop.to=new THREE.Vector3(s[0],catHop.home.y,s[1]);catHop.from=a.g.position.clone();catHop.ph=2;catHop.t=0}}}
+
 function eyesOf(head,k,y,z,dx,s=.04){return[part(s,s,.02,k,-dx,y,z,head),part(s,s,.02,k,dx,y,z,head)].map(e=>(e.userData.h=s,e))}
 // occhio grande da mostriciattolo: bianco + pupilla (la pupilla sbatte)
 function bigEye(p,x,y,z,s){part(s,s,.03,am('#ffffff'),x,y,z,p);const q=part(s*.5,s*.5,.02,am('#1b1b1b'),x,y-s*.08,z+.02,p);q.userData.h=s*.5;return q}
@@ -1366,7 +1384,7 @@ addEventListener('resize',fit);
 /* ---------- ciclo ---------- */
 let T=0,last=performance.now();
 function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;T+=dt;
- updTweens(dt);updWalkers(dt);animRobot(dt);animEin(dt);animBots(dt);updAnimals(dt);updFlyers(dt);updJets();updParts(dt);
+ updTweens(dt);updWalkers(dt);animRobot(dt);animEin(dt);animBots(dt);updAnimals(dt);updCatHop(dt);updFlyers(dt);updJets();updParts(dt);
  // dopo 4 s senza mouse la visuale torna dolcemente a quella normale
  if(!drag&&T-lastCam>4){spring(CO,'yaw',0,dt,1.8);spring(CO,'pitch',0,dt,1.8);spring(CO,'zoom',1,dt,1.8)}
  const cw=drag?9:(camMode==='game'&&T-lastCam<4.2)?6:2.6;
@@ -1435,7 +1453,7 @@ window.__sfondo=()=>{const sv=[introOn,selOn,eatOn,sceneOn,camMode,robot.visible
  const u=c2.toDataURL('image/png');
  [introOn,selOn,eatOn,sceneOn,camMode]=sv;robot.visible=sv[5];ein.visible=sv[6];return [u]};
 // solo per le prove: window.__rs permette di controllare lo stato
-window.__rs={camO,OV,robot,get s(){return{camMode,pv:playView(),busy,tut,introOn,selOn,nagOn,hopT,CO,idleClock,eV,eGest,ez:ein.position.z,animals:animals.length,jets:jets.length}},startLevel,intro,endIntro,nag,hop:startHop,setIdle:v=>{idleClock=v},
+window.__rs={hopNow:()=>{hopWait=0},catDbg:()=>({spots:SPOTS.length,an:animals.map(a=>[a.kind,!!a.mon,+a.g.position.x.toFixed(1),+a.g.position.z.toFixed(1)]),rb:[robot.position.x,robot.position.z],hw:hopWait,busy,tut,introOn,sceneOn,selOn,eatOn,rv:robot.visible}),get catHopFase(){return catHop&&catHop.ph},camO,OV,robot,get s(){return{camMode,pv:playView(),busy,tut,introOn,selOn,nagOn,hopT,CO,idleClock,eV,eGest,ez:ein.position.z,animals:animals.length,jets:jets.length}},startLevel,intro,endIntro,nag,hop:startHop,setIdle:v=>{idleClock=v},
  setProg:p=>{prog=p.match(/[UDLR]?\d|[UDLR]/g)||[];renderProg()},help,badCmd,run,endTutorial,eat:()=>eatScene(),step:s=>{stepping=true;for(let i=0;i<s*30;i++){last=performance.now()-33.4;loop(performance.now())}stepping=false},st:()=>({doneN,rp,prog:prog.join(''),busy,tut,ein:ein.visible,face:$('eface').className}),startSeq,ein:()=>({p:ein.position.toArray(),eSit,eGest,eGo:!!eGo}),arm:w=>{const S=w?FS:ES;return{h:S.hA,k1:S.k1,a:S.aA,f:S.fA,hc:geo(S).hcY,tilt:S.tilt}},gest:g=>{eGest=g;eGT=0},setShot:(p,t)=>{camMode='shot';setShot(p,t,true)},cam:m=>{camMode=m},
  dbg:()=>({r:robot.position.toArray(),rv:robot.visible,rs:robot.scale.x,b:introBots.map(o=>[o.b.visible,o.b.position.toArray()]),wk:WK.map(w=>[w.t,w.done])}),sol:()=>solve(start.x,start.y).join(''),dims:()=>({W,H,GX,MAXC,lv,tut,busy}),win:()=>{rp={x:GX,y:0};robot.position.set(cx(GX),0,cz(0));return winSeq(runId)},
  animalPos:()=>animals.map(a=>a.kind+' '+a.g.position.toArray().map(v=>v.toFixed(1)))};
