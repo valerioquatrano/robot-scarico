@@ -39,7 +39,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#86c5ff;user-select:no
 .shake{animation:sh .4s ease-in-out}
 @keyframes sh{20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(3px)}}
 .corner{position:fixed;top:16px;z-index:5}
-#home{left:16px}#help{right:16px;--c:#e0b43a}
+#home{left:16px;z-index:30}#help{right:16px;--c:#e0b43a}
 #bat{position:fixed;top:24px;right:108px;display:flex;gap:4px;padding:6px 10px 6px 6px;background:#222;box-shadow:0 0 0 3px #2b1f17,inset 3px 3px 0 #5e5346;z-index:5}
 #bat::after{content:"";position:absolute;right:-9px;top:14px;width:8px;height:20px;background:#222;box-shadow:0 0 0 3px #2b1f17}
 #bat i{width:14px;height:36px;background:#444;transition:background .3s}
@@ -1335,7 +1335,7 @@ $('clear').onclick=async()=>{if(busy||tut||(!prog.length&&rp.x===start.x&&rp.y==
  posH=[];if(doneN||rp.x!==start.x||rp.y!==start.y){doneN=0;busy=true;setBar(false);const id=runId;await hop(start.x,start.y);if(id!==runId)return;await turnTo(0,.3);busy=false;setBar(true)}doneN=0;renderProg()};
 $('help').onclick=help;
 $('skip').onclick=()=>{if(introOn){sfx.click();endIntro()}else if(tut){sfx.click();endTutorial()}else if(skipFn){sfx.click();skipFn()}};
-$('home').onclick=()=>{if($('start').classList.contains('on'))return;sfx.click();location.href='/giochi-junior/'};   // home = griglia dei giochi; il livello è già salvato (Valerio 18/12/2026)
+$('home').onclick=()=>{sfx.click();location.href='/giochi-junior/'};   // home = griglia dei giochi; il livello è già salvato (Valerio 18/12/2026)
 $('wHome').onclick=()=>{sfx.click();location.href='/giochi-junior/'};$('wNext').onclick=()=>{sfx.click();startLevel(NEXT[lv])};
 addEventListener('keydown',e=>{const m={ArrowUp:'U',ArrowDown:'D',ArrowLeft:'L',ArrowRight:'R'}[e.key];
  if(m){e.preventDefault();addCmd(m)}else if(e.key==='r'||e.key==='R'){addCmd('2')}else if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!busy&&!tut&&!selOn)run()}
