@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><script src="/giochi-junior/ej.js"></script>
 <title>Robot scarico</title>
-<meta name="claude:search" content="Gioco di coding per bambini in un mondo 3D a blocchi in stile voxel, in una piazza di città davanti a un palazzo di mattoni. Lo scienziato Einstein presenta i robot scarichi; si scrive il programma del robot Bit con le frecce: ogni freccia fa fare al robot un passo di una casella, e un blocco ripeti (con i pallini) ripete la freccia che lo segue; se va contro un ostacolo (fioriere, panchine, lampioni, fontanelle, casse) sbatte e deve arrivare al caricatore. Tre percorsi (facile, medio, difficile), tutorial vocale, pulsante d'aiuto, visuale girevole col mouse, senza scritte.">
+<meta name="claude:search" content="Gioco di coding per bambini in un mondo 3D a blocchi in stile voxel, in una piazza di città davanti a un palazzo di mattoni. Lo scienziato Ermanno, il fratello di Einstein, presenta i robot scarichi; si scrive il programma del robot Bit con le frecce: ogni freccia fa fare al robot un passo di una casella, e un blocco ripeti (con i pallini) ripete la freccia che lo segue; se va contro un ostacolo (fioriere, panchine, lampioni, fontanelle, casse) sbatte e deve arrivare al caricatore. Tre percorsi (facile, medio, difficile), tutorial vocale, pulsante d'aiuto, visuale girevole col mouse, senza scritte.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 *{box-sizing:border-box}
@@ -601,7 +601,7 @@ function spring(o,k,t,dt,w){const id=o;let st=SV.get(id);if(!st){st={};SV.set(id
 
 /* ---------- Einstein: cartone 2D originale disegnato su canvas (chiesto da Annamaria: classico, non a blocchi) ---------- */
 // capelli bianchi spettinati, baffoni, naso tondo, occhi buoni, maglione: parti animate (bocca, occhi, braccia, respiro, ciuffi)
-const OL='#3b2a20',SK='#f6d0ac',SKD='#e3aa82',HR='#fbfbf8',HRS='#c9d0dc',SW='#7f93b5',SWD='#617596',TR='#8a6f52',SHO='#4a3222';
+const OL='#3b2a20',SK='#f6d0ac',SKD='#e3aa82',HR='#1c1a1a',HRS='#55504f',SW='#2f3542',SWD='#1e232c',TR='#8a6f52',SHO='#4a3222';
 const L1=150,L2=140;   // braccio e avambraccio in px del disegno
 const ECV=document.createElement('canvas');ECV.width=768;ECV.height=1152;const ectx=ECV.getContext('2d');
 const eTex=new THREE.CanvasTexture(ECV);eTex.encoding=THREE.sRGBEncoding;eTex.generateMipmaps=false;eTex.minFilter=THREE.LinearFilter;
@@ -611,7 +611,7 @@ const ein=new THREE.Group();ein.add(eSpr);scene.add(ein);ein.visible=false;
 const eShadow=new THREE.Mesh(new THREE.CircleGeometry(.4,24),new THREE.MeshBasicMaterial({color:'#000',transparent:true,opacity:.2,depthWrite:false}));eShadow.rotation.x=-Math.PI/2;eShadow.position.y=.015;ein.add(eShadow);
 const newES=()=>({fs:1,br:0,bob:0,sit:0,leg:0,tilt:0,px:0,py:0,lid:0,brow:0,mouth:0,aA:.14,fA:.3,aB:.14,fB:.3,k1:1,hand:'',sand:false,bt:3,blink:false,tw:Array(13).fill(0),tv:Array(13).fill(0),pt:0});
 const ES=newES(),FS=newES();
-const TUFT=[];for(let i=0;i<13;i++)TUFT.push({a:(-200+i*18.3)*Math.PI/180,l:72+((i*37)%5)*11,c:(i%2?1:-1)*.22+(i<6?-.12:i>6?.12:0)});
+const TUFT=[];for(let i=0;i<13;i++)TUFT.push({a:(-200+i*18.3)*Math.PI/180,l:5+((i*37)%5)*1.5,c:(i%2?1:-1)*.22+(i<6?-.12:i>6?.12:0)});
 function E(x,X,Y,rx,ry,f,s,lw){x.beginPath();x.ellipse(X,Y,rx,ry,0,0,Math.PI*2);if(f){x.fillStyle=f;x.fill()}if(s){x.lineWidth=lw||6;x.strokeStyle=s;x.stroke()}}
 function thick(x,pts,w,col){x.lineJoin='round';x.lineCap='round';x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.strokeStyle=OL;x.lineWidth=w+12;x.stroke();x.strokeStyle=col;x.lineWidth=w;x.stroke()}
 // cinematica inversa a 2 ossa: angoli (dal basso verso l'esterno) per portare la mano su un punto
@@ -669,10 +669,12 @@ function drawEin(x,S){const{hipY,shY,hcY}=geo(S);
  if(m>.06){E(x,0,82+m*6,26,4+m*19,'#6b1f1f',OL,4);E(x,0,88+m*14,13,3+m*6,'#e0707a')}
  else{x.strokeStyle=OL;x.lineWidth=5;x.beginPath();x.moveTo(-22,80);x.quadraticCurveTo(0,94,22,80);x.stroke()}
  x.strokeStyle=SKD;x.lineWidth=4;x.beginPath();x.moveTo(-14,110);x.quadraticCurveTo(0,116,14,110);x.stroke();
- // baffoni bianchi
- const my=-m*5;x.beginPath();x.moveTo(-84,80+my);x.bezierCurveTo(-76,42+my,-30,36+my,0,48+my);x.bezierCurveTo(30,36+my,76,42+my,84,80+my);
+ // Ermanno, il fratello di Einstein: baffoni neri, sopracciglia folte e occhiali tondi alla Groucho Marx, capelli corti (non è Einstein: Valerio 18/12/2026)
+ const my=-m*5;{x.beginPath();x.moveTo(-84,80+my);x.bezierCurveTo(-76,42+my,-30,36+my,0,48+my);x.bezierCurveTo(30,36+my,76,42+my,84,80+my);
  [[62,70],[42,64],[22,72],[0,64],[-22,72],[-42,64],[-62,70]].forEach(([a,b])=>x.lineTo(a,b+my));x.closePath();x.fillStyle=HR;x.fill();x.strokeStyle=OL;x.lineWidth=5;x.stroke();
- x.strokeStyle=HRS;x.lineWidth=3;for(const a of[-56,-34,-12,12,34,56]){x.beginPath();x.moveTo(a*.8,52+my);x.lineTo(a,64+my);x.stroke()}
+ x.strokeStyle=HRS;x.lineWidth=3;for(const a of[-56,-34,-12,12,34,56]){x.beginPath();x.moveTo(a*.8,52+my);x.lineTo(a,64+my);x.stroke()}}
+ // occhiali tondi
+ for(const sd of[-1,1])E(x,sd*40,-12,30,28,null,OL,7);x.strokeStyle=OL;x.lineWidth=7;x.beginPath();x.moveTo(-10,-14);x.lineTo(10,-14);x.stroke();
  x.restore();
  // braccia (sopra al corpo); mano che indica, che si gratta o col panino
  const arm=(sd,a,fa,hand,k1=1)=>{const Sx=sd*84,Sy=shY+22,Ex=Sx+sd*Math.sin(a)*L1*k1,Ey=Sy+Math.cos(a)*L1*k1,Hx=Ex+sd*Math.sin(fa)*L2,Hy=Ey+Math.cos(fa)*L2;
@@ -784,7 +786,7 @@ const sfx={click:()=>beep(700,.07),add:()=>beep(520,.09,'square',.06,780),del:()
 
 /* ---------- voce ---------- */
 let voice=null,voiceRes=null;
-const VB={};const vfile=n=>'audio/voci/'+(/^(einstein|giu)/.test(n)?n:n+'_b')+'.mp3';
+const VB={};const vfile=n=>'audio/voci/'+(/^(einstein|giu|ermanno)/.test(n)?n:n+'_b')+'.mp3';
 function vbuf(n){const f=vfile(n);return VB[f]||(VB[f]=fetch(f).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,ko)=>ac().decodeAudioData(b,ok,ko))).then(cutSil))}
 // taglia il silenzio all'inizio e alla fine e accorcia le pause oltre 0,3 s (restano 0,24 s): parlato sciolto
 function cutSil(b){const d=b.getChannelData(0),sr=b.sampleRate,W=Math.round(sr*.02),n=Math.floor(d.length/W),e=new Float32Array(n);
@@ -1005,9 +1007,9 @@ const headOf=(o,h)=>()=>o.getWorldPosition(new THREE.Vector3()).add(V3(0,h,0));
 async function intro(){
  introOn=true;busy=true;setBar(false);$('skip').style.display='block';const id=++runId;const ok=()=>introOn&&id===runId;
  placeIntro();blankStage(true);camMode='shot';setShot(SH[0][0],SH[0][1],true);
- await Promise.race([vbuf('einstein_intro'),wait(1)]);if(!ok())return;
+ await Promise.race([Promise.all([vbuf('ermanno_presenta'),vbuf('einstein_intro')]),wait(1)]);if(!ok())return;
  // Einstein da solo, di fronte, nel laboratorio: una frase sola, senza pause morte
- eGest='wave';const p=say('einstein_intro','ein');await wait(.9);if(!ok())return;eGest='talk';
+ eGest='wave';await say('ermanno_presenta','ein');if(!ok())return;const p=say('einstein_intro','ein');await wait(.9);if(!ok())return;eGest='talk';
  // mentre parla entrano i robottini e gli passano davanti
  walkBot(introBots[1].b,-4.4,2.7,-6.5,2.6,0);walkBot(introBots[0].b,-4.4,1.4,-6.5,2.4,.4);walkBot(robot,-4.4,-1.4,-6.5,2.0,.8);
  // ultimo pezzo («aiuta Bit…»): indica Bit
