@@ -397,15 +397,16 @@ function updJets(){jets.forEach(j=>{const u=(T*.8+j.ph)%1;j.m.position.set(j.X+M
 const animals=[];const am=c=>flowerMat(c);
 const SPOTS=[];let catHop=null,hopWait=3+Math.random()*3;
 /* durante il percorso un animaletto salta sulla testa di Bit e subito dopo su un altro blocco, senza fermarsi; l'animaletto fa il suo verso, Bit tace (Valerio 18/12/2026) */
+let VSRC=null;const fermaVerso=()=>{if(VSRC){try{VSRC.stop()}catch(e){}VSRC=null}};
 const VERSI={cat:'cat',dog:'dog',pigeon:'pigeon'},VBUF={};
 function versoAnimale(k){const f='audio/versi/'+(VERSI[k]||'mostro')+'.mp3';
  const p=VBUF[f]||(VBUF[f]=fetch(f).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,ko)=>ac().decodeAudioData(b,ok,ko))));
- p.then(buf=>{const c=ac();if(c.state==='suspended')c.resume();const s=c.createBufferSource();s.buffer=buf;s.connect(MG);s.start()}).catch(()=>{})}
+ p.then(buf=>{const c=ac();if(c.state==='suspended')c.resume();const s=c.createBufferSource();s.buffer=buf;s.connect(MG);VSRC=s;s.start()}).catch(()=>{})}
 let hushT=0;   // i versi e i salti tacciono quando parla una voce, il video di Einstein o la consegna del badge (Valerio 18/12/2026)
 const hushed=()=>!!voice||!!document.getElementById('ej-video')||!!document.getElementById('ej-badge')||!!document.getElementById('premiazione');
 function updCatHop(dt){
  if(hushed())hushT=.8;else if(hushT>0)hushT-=dt;
- if(hushT>0){if(catHop){if(catHop.a.g)catHop.a.g.position.copy(catHop.home);catHop=null}return}
+ if(hushT>0){fermaVerso();if(catHop){if(catHop.a.g)catHop.a.g.position.copy(catHop.home);catHop=null}return}
  if(!catHop){
   if(!(busy&&!tut&&!introOn&&!sceneOn&&!selOn&&!eatOn&&robot.visible&&animals.length))return;
   if((hopWait-=dt)>0)return;hopWait=5+Math.random()*5;
